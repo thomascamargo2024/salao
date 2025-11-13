@@ -1,29 +1,36 @@
-const express = require('express');
-const app = express();
-const morgan = require('morgan');
-const busboy = require('connect-busboy');
-const busboyBodyParser = require('busboy-body-parser');
-const cors = require('cors');
+import React from 'react';
 
-// DATABASE
-require('./database');
+import {AppRegistry} from 'react-native';
+import Home from './src/pages/Home';
 
-app.use(morgan('dev'));
-app.use(busboy());
-app.use(busboyBodyParser());
-app.use(express.json());
-app.use(cors());
+import {
+  configureFonts,
+  DefaultTheme,
+  Provider as PaperProvider,
+} from 'react-native-paper';
 
-app.set('port', 8000);
+import {name as appName} from './app.json';
+import {fonts} from './src/styles/theme.json';
 
-/* ROTAS */
-app.use('/salao', require('./src/routes/salao.routes'));
-app.use('/cliente', require('./src/routes/cliente.routes'));
-app.use('/servico', require('./src/routes/servico.routes'));
-app.use('/colaborador', require('./src/routes/colaborador.routes'));
-app.use('/horario', require('./src/routes/horario.routes'));
-app.use('/agendamento', require('./src/routes/agendamento.routes'));
+import {Provider as StoreProvider} from 'react-redux';
+import store from './src/store';
 
-app.listen(app.get('port'), function () {
-  console.log('WS escutando porta ' + app.get('port'));
-});
+const theme = {
+  ...DefaultTheme,
+  fonts: configureFonts({
+    ios: fonts,
+    android: fonts,
+  }),
+};
+
+const App = () => {
+  return (
+    <StoreProvider store={store}>
+      <PaperProvider theme={theme}>
+        <Home />
+      </PaperProvider>
+    </StoreProvider>
+  );
+};
+
+AppRegistry.registerComponent(appName, () => App);
